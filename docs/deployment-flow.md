@@ -2,7 +2,7 @@
 
 1. CI installs dependencies and runs lint, tests, npm audit, Docker build, and package build.
 2. GitHub Actions authenticates to AWS using an OIDC trust relationship.
-3. The artifact is uploaded to S3 using the immutable Git commit SHA as the key and application-version label.
+3. The artifact is uploaded to S3 using the immutable Git commit SHA as the key. Its Elastic Beanstalk version label includes the commit SHA, workflow run ID, and attempt number so retries do not collide with an already-created version.
 4. Elastic Beanstalk creates or reuses the application version.
 5. The workflow deploys that version only to the environment selected as inactive.
 6. It waits for EB environment update and enhanced health.

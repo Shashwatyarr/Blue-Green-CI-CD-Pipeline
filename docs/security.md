@@ -9,9 +9,9 @@ exist:
 - Provider URL: `https://token.actions.githubusercontent.com`
 - Audience: `sts.amazonaws.com`
 
-For the deploy role trust relationship, replace `OWNER` and `REPOSITORY` with
-the exact GitHub repository path. The `production` subject matches the
-workflow's protected GitHub Environment:
+This repository was created after GitHub's immutable OIDC subject rollout, so
+its subject includes the GitHub owner and repository IDs. For the deploy role
+trust relationship, use this exact `production` subject:
 
 ```json
 {
@@ -25,7 +25,7 @@ workflow's protected GitHub Environment:
     "Condition": {
       "StringEquals": {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:OWNER/REPOSITORY:environment:production"
+        "token.actions.githubusercontent.com:sub": "repo:Shashwatyarr@183573465/Blue-Green-CI-CD-Pipeline@1495348727:environment:production"
       }
     }
   }]

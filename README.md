@@ -265,8 +265,9 @@ aws elasticbeanstalk describe-environments --environment-names <GREEN_ENVIRONMEN
 ```
 
 Open the reported CNAME with `/health` and `/version`, for example
-`http://<CNAME>/version`. The returned `version` should be the deployed Git
-commit SHA.
+`http://<CNAME>/version`. The returned `version` should start with the deployed
+Git commit SHA; a workflow run ID and attempt number are appended to keep
+Elastic Beanstalk version labels unique on retries.
 
 ### 8. Prepare the next release
 

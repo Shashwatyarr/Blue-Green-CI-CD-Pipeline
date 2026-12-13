@@ -40,7 +40,7 @@ jobs:
           EB_APPLICATION_NAME: ${{ vars.EB_APPLICATION_NAME }}
           TARGET_ENVIRONMENT: ${{ vars.INACTIVE_ENVIRONMENT }}
           PRODUCTION_ENVIRONMENT: ${{ vars.PRODUCTION_ENVIRONMENT }}
-          VERSION_LABEL: ${{ github.sha }}
+          VERSION_LABEL: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
           ARTIFACT_KEY: releases/${{ github.sha }}.zip
         run: bash scripts/deploy.sh
