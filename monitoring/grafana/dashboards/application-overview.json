@@ -1,0 +1,10 @@
+{
+  "title": "Blue-Green Application Overview",
+  "schemaVersion": 39,
+  "panels": [
+    {"type":"timeseries","title":"Request Rate","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(http_requests_total[1m]))","legendFormat":"requests/s"}]},
+    {"type":"timeseries","title":"5xx Error Rate","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(http_requests_total{status=~\"5..\"}[1m]))","legendFormat":"errors/s"}]},
+    {"type":"timeseries","title":"Request Latency","gridPos":{"x":0,"y":8,"w":12,"h":8},"targets":[{"expr":"histogram_quantile(0.95,sum(rate(http_request_duration_seconds_bucket[5m])) by (le))","legendFormat":"p95"}]},
+    {"type":"stat","title":"Application Health","gridPos":{"x":12,"y":8,"w":12,"h":8},"targets":[{"expr":"up{job=\"blue-green-app\"}","legendFormat":"health"}]}
+  ]
+}

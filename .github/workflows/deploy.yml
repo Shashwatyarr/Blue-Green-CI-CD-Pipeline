@@ -1,0 +1,46 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [production]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-blue-green
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Package application
+        run: |
+          bash scripts/package-app.sh "${GITHUB_SHA}" "${RUNNER_TEMP}/app-${GITHUB_SHA}.zip"
+      - name: Upload artifact
+        env:
+          BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          KEY: releases/${{ github.sha }}.zip
+        run: aws s3 cp "${RUNNER_TEMP}/app-${GITHUB_SHA}.zip" "s3://${BUCKET}/${KEY}"
+      - name: Deploy and promote
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          EB_APPLICATION_NAME: ${{ vars.EB_APPLICATION_NAME }}
+          TARGET_ENVIRONMENT: ${{ vars.INACTIVE_ENVIRONMENT }}
+          PRODUCTION_ENVIRONMENT: ${{ vars.PRODUCTION_ENVIRONMENT }}
+          VERSION_LABEL: ${{ github.sha }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_KEY: releases/${{ github.sha }}.zip
+        run: bash scripts/deploy.sh
